@@ -1,38 +1,28 @@
 import type { WorkOrderService } from '../../application/workOrderService'
-import type { CreateWorkOrder, WorkOrder, WorkOrderClient, WorkOrderSite, WorkOrderTechnician } from '../../domain/workOrder'
+import type { CreateWorkOrder, WorkOrder, WorkOrderSite, WorkOrderTechnician } from '../../domain/workOrder'
+import { ApiError } from '../../../../shared/http/ApiError'
+import { apiBaseUrl } from '../../../../shared/http/apiBaseUrl'
+import { AuthenticatedApiClient } from '../../../../shared/http/AuthenticatedApiClient'
 import { loggedFetch } from '../../../../shared/http/loggedFetch'
 
-const defaultUrl = 'https://alarmeon-backend-962ded164ecf.herokuapp.com/api/v1'
-export const apiBaseUrl = (import.meta.env.VITE_API_URL || defaultUrl).replace(/\/$/, '')
-
-export class ApiError extends Error {
-  readonly status: number
-  constructor(status: number) { super(`Pedido falhou (HTTP ${status}).`); this.status = status }
-}
+export { ApiError, apiBaseUrl }
 
 export async function apiLogin(email: string, password: string): Promise<string> {
   const response = await loggedFetch('/auth/login', `${apiBaseUrl}/auth/login`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
   })
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) throw await ApiError.fromResponse(response)
   const result: { accessToken: string } = await response.json()
   if (!result.accessToken) throw new Error('Resposta de autenticação inválida.')
   return result.accessToken
 }
 
 export class ApiWorkOrderService implements WorkOrderService {
-  private readonly token: string
-  private readonly onUnauthorized: () => void
-  constructor(token: string, onUnauthorized: () => void) { this.token = token; this.onUnauthorized = onUnauthorized }
+  private readonly client: AuthenticatedApiClient
+  constructor(token: string, onUnauthorized: () => void) { this.client = new AuthenticatedApiClient(apiBaseUrl, token, onUnauthorized) }
 
   private async request<T>(route: string, path: string, init: RequestInit = {}): Promise<T> {
-    const headers = new Headers(init.headers)
-    headers.set('Authorization', `Bearer ${this.token}`)
-    if (init.body) headers.set('Content-Type', 'application/json')
-    const response = await loggedFetch(route, `${apiBaseUrl}${path}`, { ...init, headers })
-    if (response.status === 401) this.onUnauthorized()
-    if (!response.ok) throw new ApiError(response.status)
-    return response.json() as Promise<T>
+    return this.client.request<T>(route, path, init)
   }
 
   async list(): Promise<WorkOrder[]> {
@@ -62,7 +52,6 @@ export class ApiWorkOrderService implements WorkOrderService {
 
   async update(): Promise<never> { throw new Error('A edição ainda não está disponível na API.') }
   listTechnicians(): Promise<WorkOrderTechnician[]> { return this.request('/technicians', '/technicians') }
-  listClients(): Promise<WorkOrderClient[]> { return this.request('/clients', '/clients') }
   listSites(clientId: string): Promise<WorkOrderSite[]> { return this.request('/clients/{id}/sites', `/clients/${encodeURIComponent(clientId)}/sites`) }
   async assignTechnician(id: string, technicianId: string): Promise<WorkOrder> {
     return this.request('/work-orders/{id}/assignments', `/work-orders/${encodeURIComponent(id)}/assignments`, { method: 'POST', body: JSON.stringify({ technicianId }) })

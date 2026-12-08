@@ -7,10 +7,12 @@ import type { MockInterventionService } from '../../../features/interventions/in
 import type { InterventionService } from '../../../features/interventions/application/interventionService'
 import type { WorkOrderActivityService } from '../../../features/work-orders/application/workOrderActivityService'
 import type { ApiWorkOrderService } from '../../../features/work-orders/infrastructure/api/ApiWorkOrderService'
+import type { ClientService } from '../../../features/clients/application/clientService'
 
 export type WorkOrderServices = {
   service: WorkOrderService | null
   apiService: ApiWorkOrderService | null
+  clientService: ClientService | null
   login: (email: string, password: string) => Promise<void>
   loginWithPreviewAccount: (id: string) => Promise<void>
   logout: () => void
