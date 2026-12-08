@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { apiBaseUrl } from '../../../features/work-orders/infrastructure/api/ApiWorkOrderService'
+import { apiBaseUrl } from '../../../shared/http/apiBaseUrl'
 import { Button } from '../../../shared/ui/Button'
 import { useWorkOrderServices } from '../../work-orders/providers/workOrderServiceContext'
 import styles from '../DebugLayer.module.css'

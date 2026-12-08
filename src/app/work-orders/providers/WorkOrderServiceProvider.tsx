@@ -6,12 +6,41 @@ import { WorkOrderServiceContext } from './workOrderServiceContext'
 import type { WorkOrderServices } from './workOrderServiceContext'
 import { createLazyMockWorkOrderService } from '../services/createLazyMockWorkOrderService'
 import { apiLogin, ApiWorkOrderService } from '../../../features/work-orders/infrastructure/api/ApiWorkOrderService'
+import { ApiClientService } from '../../../features/clients/infrastructure/api/ApiClientService'
+import { MockClientService } from '../../../features/clients/infrastructure/mock/MockClientService'
+import type { ClientDetails } from '../../../features/clients/domain/client'
+import type { ClientService } from '../../../features/clients/application/clientService'
+import type { WorkOrder } from '../../../features/work-orders/domain/workOrder'
+
+type MockServices = {
+  instance: ReturnType<typeof createLazyMockWorkOrderService>
+  clientService: MockClientService
+}
+
+function clientSeedsFromOrders(orders: readonly WorkOrder[]): ClientDetails[] {
+  const clients = new Map<string, ClientDetails>()
+  for (const order of orders) {
+    const client = clients.get(order.client.id) ?? { ...order.client, contacts: [], sites: [] }
+    if (!client.sites.some(site => site.id === order.site.id)) client.sites.push({ ...order.site })
+    clients.set(client.id, client)
+  }
+  return Array.from(clients.values())
+}
+
+function createMockServices(scenario: WorkOrderMockScenario): MockServices {
+  const instance = createLazyMockWorkOrderService(scenario)
+  const clientService = new MockClientService(() => clientSeedsFromOrders(instance.controls.listExamples()))
+  return { instance, clientService }
+}
 
 export function WorkOrderServiceProvider({ children }: { children: ReactNode }) {
   const { source, canSelect } = useDataSource()
   const [token, setToken] = useState<string | null>(null)
   const logout = useCallback(() => setToken(null), [])
   const login = useCallback(async (email: string, password: string) => { setToken(await apiLogin(email, password)) }, [])
+  const clearUnauthorizedSession = useCallback((requestToken: string) => {
+    setToken(current => current === requestToken ? null : current)
+  }, [])
   const loginWithPreviewAccount = useCallback(async (id: string) => {
     if (source !== 'api' || !canSelect) throw new Error('Contas de teste indisponíveis.')
     const response = await fetch('/api/debug-test-accounts', {
@@ -22,14 +51,16 @@ export function WorkOrderServiceProvider({ children }: { children: ReactNode }) 
     if (typeof result.accessToken !== 'string' || result.accessToken.length === 0) throw new Error('Resposta de autenticação inválida.')
     setToken(result.accessToken)
   }, [source, canSelect])
-  const apiService = useMemo(() => token ? new ApiWorkOrderService(token, () => setToken(current => current === token ? null : current)) : null, [token])
-  const [mock, setMock] = useState<{ scenario: WorkOrderMockScenario; version: number; instance: ReturnType<typeof createLazyMockWorkOrderService> }>(() => ({
+  const apiService = useMemo(() => token ? new ApiWorkOrderService(token, () => clearUnauthorizedSession(token)) : null, [token, clearUnauthorizedSession])
+  const apiClientService = useMemo(() => token ? new ApiClientService(token, () => clearUnauthorizedSession(token)) : null, [token, clearUnauthorizedSession])
+  const [mock, setMock] = useState<{ scenario: WorkOrderMockScenario; version: number } & MockServices>(() => ({
     scenario: 'normal',
     version: 0,
-    instance: createLazyMockWorkOrderService('normal'),
+    ...createMockServices('normal'),
   }))
 
   const service = source === 'mock' ? mock.instance.service : apiService
+  const clientService: ClientService | null = source === 'mock' ? mock.clientService : apiClientService
   const mockExamples = source === 'mock' ? mock.instance.controls.listExamples : null
   const mockControls = source === 'mock' && canSelect ? mock.instance.controls : null
   const interventionControls = source === 'mock' && canSelect ? mock.instance.interventions : null
@@ -47,13 +78,13 @@ export function WorkOrderServiceProvider({ children }: { children: ReactNode }) 
     setMock(current => current.scenario === scenario ? current : {
       scenario,
       version: current.version + 1,
-      instance: createLazyMockWorkOrderService(scenario),
+      ...createMockServices(scenario),
     })
   }, [source, canSelect])
 
   const value = useMemo(
-    () => ({ service, apiService: source === 'api' ? apiService : null, login, loginWithPreviewAccount, logout, mockExamples, status, mockScenario: mock.scenario, mockVersion: mock.version, mockControls, interventionControls, interventionService, subscribeToInterventions, subscribeToWorkOrders, activityService, subscribeToActivity, selectMockScenario }),
-    [source, apiService, login, loginWithPreviewAccount, logout, service, mockExamples, status, mock.scenario, mock.version, mockControls, interventionControls, interventionService, subscribeToInterventions, subscribeToWorkOrders, activityService, subscribeToActivity, selectMockScenario],
+    () => ({ service, apiService: source === 'api' ? apiService : null, clientService, login, loginWithPreviewAccount, logout, mockExamples, status, mockScenario: mock.scenario, mockVersion: mock.version, mockControls, interventionControls, interventionService, subscribeToInterventions, subscribeToWorkOrders, activityService, subscribeToActivity, selectMockScenario }),
+    [source, apiService, clientService, login, loginWithPreviewAccount, logout, service, mockExamples, status, mock.scenario, mock.version, mockControls, interventionControls, interventionService, subscribeToInterventions, subscribeToWorkOrders, activityService, subscribeToActivity, selectMockScenario],
   )
 
   return <WorkOrderServiceContext.Provider value={value}>{children}</WorkOrderServiceContext.Provider>

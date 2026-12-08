@@ -15,7 +15,7 @@ Abre no navegador o endereço indicado pelo Vite. No PowerShell, se a política 
 
 As rotas Web permitem consultar, criar e acompanhar ordens de serviço. Com a origem API, a criação e a atribuição são enviadas ao backend; a edição, o histórico e as intervenções ainda não estão disponíveis nessa origem. Com Mock, a criação, edição, atribuição, intervenções e histórico funcionam em memória e perdem-se ao recarregar. Para publicação, o servidor terá de encaminhar os endereços da aplicação para `index.html`; o alojamento ainda não foi configurado.
 
-Em «Clientes e locais», pesquisa os clientes e seleciona «Consultar locais» para ver os locais associados. Na origem API, os dados vêm do backend; na origem Mock, derivam dos exemplos de ordens e não constituem um catálogo completo. A criação, edição e histórico de clientes ainda não estão disponíveis.
+Em «Clientes e locais», pesquisa clientes, consulta os seus dados e locais, e cria ou edita clientes e contactos. Na origem API, as alterações são guardadas no Backend; na origem Mock, os dados derivam dos exemplos de ordens e as alterações ficam apenas em memória. A gestão de locais continua limitada à consulta.
 
 ## Origem de dados
 
