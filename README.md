@@ -15,7 +15,9 @@ Abre no navegador o endereço indicado pelo Vite. No PowerShell, se a política 
 
 As rotas Web permitem consultar, criar e acompanhar ordens de serviço. Com a origem API, a criação e a atribuição são enviadas ao backend; a edição, o histórico e as intervenções ainda não estão disponíveis nessa origem. Com Mock, a criação, edição, atribuição, intervenções e histórico funcionam em memória e perdem-se ao recarregar. Para publicação, o servidor terá de encaminhar os endereços da aplicação para `index.html`; o alojamento ainda não foi configurado.
 
-Em «Clientes e locais», pesquisa clientes, consulta os seus dados e locais, e cria ou edita clientes e contactos. Na origem API, as alterações são guardadas no Backend; na origem Mock, os dados derivam dos exemplos de ordens e as alterações ficam apenas em memória. A gestão de locais continua limitada à consulta.
+Em «Clientes e locais», pesquisa pela designação, NIF ou identificador, abre «Consultar» para ver contactos e locais, e usa «Editar» para alterar o cliente. A API lista clientes ativos e permite desativá-los mediante confirmação. Os utilizadores com perfil ADMIN ou GESTAO_OPERACIONAL podem criar, editar e desativar clientes. A API ainda não documenta reativação nem um código interno distinto do UUID.
+
+Para experimentar em memória, seleciona **Origem de dados → Mock** e abre **Clientes e locais**. Pesquisa `HA-001` ou `501000001` para ver Horizonte Azul com dois contactos e um local. A Oficina Maré Lenta (`ML-003`) começa inativa e pode ser reativada. Só os clientes ativos aparecem na criação de OS. Os exemplos de clientes ficam em `src/mocks/clients`, os locais provêm das ordens de exemplo e as alterações perdem-se ao recarregar ou mudar de cenário.
 
 ## Origem de dados
 

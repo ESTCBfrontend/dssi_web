@@ -8,6 +8,7 @@ import { createLazyMockWorkOrderService } from '../services/createLazyMockWorkOr
 import { apiLogin, ApiWorkOrderService } from '../../../features/work-orders/infrastructure/api/ApiWorkOrderService'
 import { ApiClientService } from '../../../features/clients/infrastructure/api/ApiClientService'
 import { MockClientService } from '../../../features/clients/infrastructure/mock/MockClientService'
+import { loadClientExamples } from '../../../features/clients/infrastructure/mock/loadClientExamples'
 import type { ClientDetails } from '../../../features/clients/domain/client'
 import type { ClientService } from '../../../features/clients/application/clientService'
 import type { WorkOrder } from '../../../features/work-orders/domain/workOrder'
@@ -18,9 +19,9 @@ type MockServices = {
 }
 
 function clientSeedsFromOrders(orders: readonly WorkOrder[]): ClientDetails[] {
-  const clients = new Map<string, ClientDetails>()
+  const clients = new Map(loadClientExamples().map(client => [client.id, client]))
   for (const order of orders) {
-    const client = clients.get(order.client.id) ?? { ...order.client, contacts: [], sites: [] }
+    const client = clients.get(order.client.id) ?? { ...order.client, internalCode: order.client.id, active: true, contacts: [], sites: [] }
     if (!client.sites.some(site => site.id === order.site.id)) client.sites.push({ ...order.site })
     clients.set(client.id, client)
   }

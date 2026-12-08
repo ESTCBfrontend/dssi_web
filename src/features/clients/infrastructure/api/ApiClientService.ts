@@ -90,6 +90,10 @@ export class ApiClientService implements ClientService {
     return result.map(toClient)
   }
 
+  deactivate(id: string): Promise<void> {
+    return this.client.request('/clients/{id}', `/clients/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  }
+
   async getById(id: string): Promise<ClientDetails | null> {
     try {
       const result = await this.client.request<ClientDetailResponse>('/clients/{id}', `/clients/${encodeURIComponent(id)}`)

@@ -17,7 +17,7 @@ describe('serviço de clientes Mock', () => {
 
     expect(await service.list()).toEqual([
       { id: 'CLI-1', name: 'Cliente alterado', taxNumber: '', email: '', phone: '', billingAddress: '' },
-      { id: 'mock-client-1', name: 'Cliente novo', taxNumber: 'NIF-LIVRE', email: '', phone: '', billingAddress: '' },
+      { id: 'mock-client-1', internalCode: 'mock-client-1', active: true, name: 'Cliente novo', taxNumber: 'NIF-LIVRE', email: '', phone: '', billingAddress: '' },
     ])
     const details = await service.getById('CLI-1')
     expect(details?.sites).toEqual([{ id: 'LOC-1', name: 'Local inicial' }])

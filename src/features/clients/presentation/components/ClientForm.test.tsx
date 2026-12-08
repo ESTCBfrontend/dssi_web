@@ -10,7 +10,7 @@ afterEach(cleanup)
 describe('formulário de cliente', () => {
   it('mostra o erro de validação devolvido pelo Backend e mantém o formulário', async () => {
     const clientService = {
-      list: vi.fn(), getById: vi.fn(), create: vi.fn().mockRejectedValue(new ApiError(400, 'O email já está associado a outro cliente.')),
+      list: vi.fn(), deactivate: vi.fn(), getById: vi.fn(), create: vi.fn().mockRejectedValue(new ApiError(400, 'O email já está associado a outro cliente.')),
       update: vi.fn(), createContact: vi.fn(), updateContact: vi.fn(),
     } satisfies ClientService
     render(<QueryClientProvider client={new QueryClient()}><ClientForm mode="create" clientService={clientService} source="api" mockVersion={0} onSaved={vi.fn()} /></QueryClientProvider>)
@@ -25,7 +25,7 @@ describe('formulário de cliente', () => {
 
   it('apresenta feedback quando a API fica indisponível', async () => {
     const clientService = {
-      list: vi.fn(), getById: vi.fn(), create: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+      list: vi.fn(), deactivate: vi.fn(), getById: vi.fn(), create: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
       update: vi.fn(), createContact: vi.fn(), updateContact: vi.fn(),
     } satisfies ClientService
     render(<QueryClientProvider client={new QueryClient()}><ClientForm mode="create" clientService={clientService} source="api" mockVersion={0} onSaved={vi.fn()} /></QueryClientProvider>)

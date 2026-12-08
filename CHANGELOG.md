@@ -6,7 +6,7 @@ Este ficheiro resume alterações relevantes para utilizadores e colaboradores. 
 
 ### Adicionado
 
-- Gestão de clientes e contactos no Backoffice, com consulta, criação e edição ligadas à API ou a dados Mock temporários.
+- Gestão de clientes e contactos no Backoffice, com consulta, criação, edição e desativação de clientes. O catálogo Mock inclui exemplos ativos e inativos para experimentar a pesquisa, os formulários e a consulta de contactos e locais.
 - Acesso com contas de teste configuradas no servidor a partir de uma preview protegida de develop na Vercel.
 
 ### Alterado
@@ -16,7 +16,7 @@ Este ficheiro resume alterações relevantes para utilizadores e colaboradores. 
 
 ### Limitações conhecidas
 
-- O contrato atual da API não expõe estado ativo/inativo para clientes; novos clientes Mock não têm locais, cuja gestão pertence ao SCRUM-111.
+- A API permite desativar clientes, mas ainda não documenta reativação nem um código interno distinto do identificador. O Mock permite experimentar ambos.
 
 ## 0.3.1 — 2026-11-10
 

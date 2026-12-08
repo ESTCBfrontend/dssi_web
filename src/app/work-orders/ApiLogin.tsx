@@ -21,6 +21,7 @@ export function ApiLogin() {
       // Remove dados de uma eventual sessão anterior antes de apresentar a nova.
       client.removeQueries({ queryKey: ['work-orders'] })
       client.removeQueries({ queryKey: ['interventions'] })
+      client.removeQueries({ queryKey: ['clients', 'api'] })
       await login(String(data.get('email') ?? '').trim(), String(data.get('password') ?? ''))
     } catch (failure) {
       setError(failure instanceof ApiError && failure.status === 401 ? 'Email ou palavra-passe incorretos.' : 'Não foi possível iniciar sessão. Verifica a ligação e tenta novamente.')

@@ -50,6 +50,7 @@ export function DebugAccounts({ onSuccess, accountFiles = Object.values(files).m
     try {
       client.removeQueries({ queryKey: ['work-orders'] })
       client.removeQueries({ queryKey: ['interventions'] })
+      client.removeQueries({ queryKey: ['clients', 'api'] })
       await login(account.email, account.password)
       onSuccess()
     } catch {
@@ -63,6 +64,7 @@ export function DebugAccounts({ onSuccess, accountFiles = Object.values(files).m
     try {
       client.removeQueries({ queryKey: ['work-orders'] })
       client.removeQueries({ queryKey: ['interventions'] })
+      client.removeQueries({ queryKey: ['clients', 'api'] })
       await loginWithPreviewAccount(account.id)
       onSuccess()
     } catch {
