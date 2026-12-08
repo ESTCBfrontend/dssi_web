@@ -20,6 +20,8 @@ import { Form } from '../../shared/ui/Form'
 - `error` apresenta erro geral com `role="alert"`; `footerNote` apresenta texto adicional. `layout="stacked"` empilha ações; `wide` coloca-as lado a lado quando o contentor tem largura suficiente.
 - `className`, `style`, `ref` e atributos nativos são aplicados ao formulário; o título fornece o seu nome acessível, salvo se a aplicação fornecer `aria-label`.
 
+Quando um diálogo já apresenta o título, usa `embedded`. O formulário conserva `title` como nome acessível e integra os campos diretamente na superfície do diálogo.
+
 ## Tema e validação
 
 Usa os tokens semânticos `--mds-color-*`, `--mds-radius-lg`, `--mds-font-family` e `--mds-form-padding`. O layout `wide` usa container query a partir de 640 px; os campos filhos decidem a sua própria disposição. Validar teclado, submissão, reset, zoom, contraste, tamanhos e leitores de ecrã num navegador real.

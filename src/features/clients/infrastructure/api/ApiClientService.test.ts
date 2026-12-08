@@ -53,6 +53,19 @@ describe('serviço de clientes da API', () => {
     expect(JSON.parse(String(fetcher.mock.calls[4][1]?.body))).toEqual({ name: 'Cliente sem opcionais' })
   })
 
+  it('desativa apenas o cliente escolhido e propaga uma recusa do Backend', async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(json({ detail: 'Sem permissão.' }, 403))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', fetcher)
+    const service = new ApiClientService('token-teste', vi.fn())
+    await expect(service.deactivate('client-1')).rejects.toMatchObject({ status: 403, message: 'Sem permissão.' })
+    await service.deactivate('client-1')
+    expect(fetcher.mock.calls[1][0]).toMatch(/\/clients\/client-1$/)
+    expect(fetcher.mock.calls[1][1]?.method).toBe('DELETE')
+    expect(fetcher.mock.calls[1][1]?.body).toBeUndefined()
+  })
+
   it('trata detalhe inexistente, erros de validação do servidor e falhas de rede', async () => {
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(json({ title: 'Não encontrado' }, 404))

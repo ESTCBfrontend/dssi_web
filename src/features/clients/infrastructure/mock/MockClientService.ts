@@ -1,8 +1,12 @@
 import type { ClientService } from '../../application/clientService'
-import type { ClientContact, ClientContactInput, ClientDetails, ClientInput } from '../../domain/client'
+import type { Client, ClientContact, ClientContactInput, ClientDetails, ClientInput } from '../../domain/client'
 
 function copyClient(client: ClientDetails): ClientDetails {
   return { ...client, contacts: client.contacts.map(contact => ({ ...contact })), sites: client.sites.map(site => ({ ...site })) }
+}
+
+function summary({ contacts: _contacts, sites: _sites, ...client }: ClientDetails): Client {
+  return client
 }
 
 function validateClient(input: ClientInput): void {
@@ -42,7 +46,7 @@ export class MockClientService implements ClientService {
   }
 
   async list() {
-    return Array.from(this.getClients().values(), copyClient).map(({ contacts: _contacts, sites: _sites, ...client }) => client)
+    return Array.from(this.getClients().values(), summary)
   }
 
   async getById(id: string): Promise<ClientDetails | null> {
@@ -55,9 +59,9 @@ export class MockClientService implements ClientService {
     const clients = this.getClients()
     let id: string
     do { id = `mock-client-${this.nextClientId++}` } while (clients.has(id))
-    const client: ClientDetails = { id, ...input, contacts: [], sites: [] }
+    const client: ClientDetails = { id, ...input, internalCode: id, active: true, contacts: [], sites: [] }
     clients.set(id, client)
-    return { id: client.id, name: client.name, taxNumber: client.taxNumber, email: client.email, phone: client.phone, billingAddress: client.billingAddress }
+    return summary(client)
   }
 
   async update(id: string, input: ClientInput) {
@@ -66,7 +70,21 @@ export class MockClientService implements ClientService {
     if (!existing) return null
     const updated: ClientDetails = { ...existing, ...input }
     this.getClients().set(id, updated)
-    return { id: updated.id, name: updated.name, taxNumber: updated.taxNumber, email: updated.email, phone: updated.phone, billingAddress: updated.billingAddress }
+    return summary(updated)
+  }
+
+  private setActive(id: string, active: boolean): void {
+    const client = this.getClients().get(id)
+    if (!client) throw new Error('Cliente fictício não encontrado.')
+    client.active = active
+  }
+
+  async deactivate(id: string): Promise<void> {
+    this.setActive(id, false)
+  }
+
+  async reactivate(id: string): Promise<void> {
+    this.setActive(id, true)
   }
 
   async createContact(clientId: string, input: ClientContactInput): Promise<ClientContact> {

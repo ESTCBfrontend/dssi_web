@@ -6,7 +6,7 @@ Este documento contém princípios aprovados para orientar o crescimento do proj
 
 A aplicação é uma base React com Vite, com o ponto de entrada em `src/main.tsx` e o componente inicial em `src/App.tsx`. Em `src/features/work-orders` existem a listagem, o detalhe, a criação e a edição de ordens de serviço e um serviço mock provisório ligado à composição. Os ecrãs podem usar dados mock em memória ou o adaptador da API do backend.
 
-Na apresentação de ordens de serviço, `pages/list`, `pages/detail`, `pages/create` e `pages/edit` agrupam os ecrãs com os respetivos recursos. O layout e os recursos partilhados ficam em `components` e `assets`; as formatações comuns ficam em `formatters`. Na criação mock, as opções de clientes e locais derivam dos exemplos de ordens, independentemente das ordens presentes no cenário; não representam um catálogo completo nem um contrato de Backend.
+Na apresentação de ordens de serviço, `pages/list`, `pages/detail`, `pages/create` e `pages/edit` agrupam os ecrãs com os respetivos recursos. O layout e os recursos partilhados ficam em `components` e `assets`. As formatações comuns ficam em `formatters`. Em modo Mock, a criação de OS usa os clientes ativos do catálogo em memória, inicializado com `src/mocks/clients`. Os locais associados provêm dos exemplos de ordens, independentemente das ordens presentes no cenário.
 
 A direção acordada é organizar o código por funcionalidade e separar responsabilidades conforme a complexidade real. A estrutura abaixo é uma referência para as próximas funcionalidades; algumas pastas, como `shared/ui`, já existem. Não é necessário criar todas as camadas de uma vez.
 

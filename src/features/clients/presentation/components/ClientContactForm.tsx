@@ -4,12 +4,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '../../../../shared/http/ApiError'
 import { Form } from '../../../../shared/ui/Form'
 import { FormField } from '../../../../shared/ui/FormField'
-import { FormGroup } from '../../../../shared/ui/FormGroup'
 import { Select } from '../../../../shared/ui/Select'
 import { TextField } from '../../../../shared/ui/TextField'
 import { clientQueryKeys, type ClientDataSource } from '../../application/clientQueryKeys'
 import type { ClientService } from '../../application/clientService'
 import type { ClientContact, ClientContactInput, ClientContactKind } from '../../domain/client'
+
+import styles from './ClientForm.module.css'
 
 const contactKindOptions = [
   { value: 'TECNICO', label: 'Técnico' },
@@ -57,7 +58,7 @@ export function ClientContactForm({
       const saved = mode === 'create'
         ? await clientService.createContact(clientId, input)
         : await clientService.updateContact(clientId, contact!.id, input)
-      if (!saved) throw new Error('O contacto já não está disponível.')
+      if (!saved) { setError('O contacto já não está disponível.'); return }
       await queryClient.invalidateQueries({ queryKey: clientQueryKeys.detail(source, mockVersion, clientId) })
       onSaved()
     } catch (caught) {
@@ -70,8 +71,8 @@ export function ClientContactForm({
   }
 
   return <Form
-    title={mode === 'create' ? 'Dados do contacto' : 'Editar contacto'}
-    description={source === 'mock' ? 'Este contacto é fictício e fica apenas em memória.' : undefined}
+    embedded
+    title={mode === 'create' ? 'Adicionar contacto' : 'Editar contacto'}
     submitLabel={mode === 'create' ? 'Adicionar contacto' : 'Guardar contacto'}
     loadingLabel={mode === 'create' ? 'A adicionar contacto...' : 'A guardar contacto...'}
     pending={pending}
@@ -79,11 +80,11 @@ export function ClientContactForm({
     onSubmit={submit}
     layout="wide"
   >
-    <FormGroup title="Contacto" layout="twoColumns">
+    <div className={styles.fields}>
       <FormField label="Nome" required disabled={pending}>{field => <TextField {...field} name="name" maxLength={200} defaultValue={contact?.name ?? ''} />}</FormField>
       <FormField label="Tipo" required disabled={pending}>{field => <Select {...field} name="kind" options={contactKindOptions} value={kind} onChange={value => setKind(value === 'TECNICO' || value === 'ADMINISTRATIVO' ? value : null)} placeholder="Selecionar tipo" />}</FormField>
-      <FormField label="Email" helperText="Opcional." disabled={pending}>{field => <TextField {...field} name="email" type="email" maxLength={255} defaultValue={contact?.email ?? ''} />}</FormField>
-      <FormField label="Telefone" helperText="Opcional." disabled={pending}>{field => <TextField {...field} name="phone" type="tel" maxLength={30} defaultValue={contact?.phone ?? ''} />}</FormField>
-    </FormGroup>
+      <FormField label="Email" disabled={pending}>{field => <TextField {...field} name="email" type="email" maxLength={255} defaultValue={contact?.email ?? ''} />}</FormField>
+      <FormField label="Telefone" disabled={pending}>{field => <TextField {...field} name="phone" type="tel" maxLength={30} defaultValue={contact?.phone ?? ''} />}</FormField>
+    </div>
   </Form>
 }

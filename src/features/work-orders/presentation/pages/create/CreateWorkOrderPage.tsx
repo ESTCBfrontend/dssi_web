@@ -51,7 +51,7 @@ function CreateWorkOrderContent() {
   const clientsQuery = useQuery({ queryKey: clientQueryKeys.list(source, mockVersion), queryFn: () => clientService!.list(), enabled: !!clientService, retry: false })
   const apiSites = useQuery({ queryKey: ['work-orders', 'sites', source, clientId], queryFn: () => apiService!.listSites(clientId!), enabled: source === 'api' && !!apiService && !!clientId, retry: false })
   const mockSites = useMemo(() => [...new Map((examples.data ?? []).filter(order => order.client.id === clientId).map(order => [order.site.id, order.site])).values()], [examples.data, clientId])
-  const clients = clientsQuery.data ?? []
+  const clients = (clientsQuery.data ?? []).filter(client => client.active !== false)
   const sites = source === 'api' ? apiSites.data ?? [] : mockSites
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -68,7 +68,7 @@ function CreateWorkOrderContent() {
     setPending(true)
     setError(undefined)
     try {
-      const order = await service.create({ code: value('code'), client, site, serviceType: selectedServiceType, description: value('description'), priority, scheduledDate: value('scheduledDate') || null, instructions: value('instructions') || null })
+      const order = await service.create({ code: value('code'), client: { id: client.id, name: client.name }, site, serviceType: selectedServiceType, description: value('description'), priority, scheduledDate: value('scheduledDate') || null, instructions: value('instructions') || null })
       if (source === 'api') await queryClient.invalidateQueries({ queryKey: ['work-orders', 'list', 'api'] })
       if (active.current) navigate(`/ordens-servico/${encodeURIComponent(order.id)}`)
     } catch {

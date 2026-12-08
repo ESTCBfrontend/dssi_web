@@ -1,0 +1,51 @@
+[
+  {
+    "id": "CLI-1001",
+    "internalCode": "HA-001",
+    "name": "Horizonte Azul, Lda.",
+    "active": true,
+    "taxNumber": "501000001",
+    "email": "geral@horizonte.example",
+    "phone": "210 000 001",
+    "billingAddress": "Rua do Horizonte, 12",
+    "contacts": [
+      {
+        "id": "ha-tecnico",
+        "name": "Rita Luz",
+        "kind": "TECNICO",
+        "email": "rita@horizonte.example",
+        "phone": "210 000 010"
+      },
+      {
+        "id": "ha-admin",
+        "name": "André Vale",
+        "kind": "ADMINISTRATIVO",
+        "email": "contas@horizonte.example"
+      }
+    ]
+  },
+  {
+    "id": "CLI-1002",
+    "internalCode": "VS-002",
+    "name": "Vale Sereno, Lda.",
+    "active": true,
+    "taxNumber": "501000002",
+    "email": "geral@valesereno.example",
+    "billingAddress": "Avenida dos Pinheiros, 18",
+    "contacts": [
+      {
+        "id": "vs-admin",
+        "name": "Luísa Serra",
+        "kind": "ADMINISTRATIVO",
+        "phone": "210 000 020"
+      }
+    ]
+  },
+  {
+    "id": "CLI-1003",
+    "internalCode": "ML-003",
+    "name": "Oficina Maré Lenta",
+    "active": false,
+    "contacts": []
+  }
+]

@@ -2,6 +2,8 @@ import type { Client, ClientContact, ClientContactInput, ClientDetails, ClientIn
 
 export interface ClientService {
   list(): Promise<Client[]>
+  deactivate(id: string): Promise<void>
+  reactivate?(id: string): Promise<void>
   getById(id: string): Promise<ClientDetails | null>
   create(input: ClientInput): Promise<Client>
   update(id: string, input: ClientInput): Promise<Client | null>

@@ -1,6 +1,8 @@
 export type Client = {
   id: string
   name: string
+  internalCode?: string
+  active?: boolean
   taxNumber?: string
   email?: string
   phone?: string

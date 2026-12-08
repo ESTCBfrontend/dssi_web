@@ -4,7 +4,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '../../../../shared/http/ApiError'
 import { Form } from '../../../../shared/ui/Form'
 import { FormField } from '../../../../shared/ui/FormField'
-import { FormGroup } from '../../../../shared/ui/FormGroup'
 import { TextField } from '../../../../shared/ui/TextField'
 import { Textarea } from '../../../../shared/ui/Textarea'
 import { clientQueryKeys, type ClientDataSource } from '../../application/clientQueryKeys'
@@ -52,11 +51,8 @@ export function ClientForm({
       const saved = mode === 'create'
         ? await clientService.create(input)
         : await clientService.update(client!.id, input)
-      if (!saved) throw new Error('O cliente já não está disponível.')
-      await queryClient.invalidateQueries({ queryKey: ['clients', source] })
-      if (mode === 'edit') {
-        await queryClient.invalidateQueries({ queryKey: clientQueryKeys.detail(source, mockVersion, client!.id) })
-      }
+      if (!saved) { setError('O cliente já não está disponível.'); return }
+      await queryClient.invalidateQueries({ queryKey: clientQueryKeys.list(source, mockVersion) })
       onSaved(saved)
     } catch (caught) {
       if (caught instanceof ApiError) setError(caught.message)
@@ -68,8 +64,8 @@ export function ClientForm({
   }
 
   return <Form
-    title={mode === 'create' ? 'Dados do cliente' : 'Editar dados do cliente'}
-    description={source === 'mock' ? 'Dados fictícios: as alterações ficam apenas em memória e desaparecem ao recarregar ou mudar de cenário.' : undefined}
+    embedded
+    title={mode === 'create' ? 'Novo cliente' : 'Editar cliente'}
     submitLabel={mode === 'create' ? 'Criar cliente' : 'Guardar alterações'}
     loadingLabel={mode === 'create' ? 'A criar cliente...' : 'A guardar alterações...'}
     pending={pending}
@@ -77,12 +73,12 @@ export function ClientForm({
     onSubmit={submit}
     layout="wide"
   >
-    <FormGroup title="Identificação e contacto" layout="twoColumns">
+    <div className={styles.fields}>
       <FormField label="Designação" required disabled={pending}>{field => <TextField {...field} name="name" maxLength={200} defaultValue={client?.name ?? ''} />}</FormField>
-      <FormField label="NIF" helperText="Opcional. A validação segue os limites do Backend." disabled={pending}>{field => <TextField {...field} name="taxNumber" maxLength={20} defaultValue={client?.taxNumber ?? ''} />}</FormField>
-      <FormField label="Email" helperText="Opcional." disabled={pending}>{field => <TextField {...field} name="email" type="email" maxLength={255} defaultValue={client?.email ?? ''} />}</FormField>
-      <FormField label="Telefone" helperText="Opcional." disabled={pending}>{field => <TextField {...field} name="phone" type="tel" maxLength={30} defaultValue={client?.phone ?? ''} />}</FormField>
-      <FormField className={styles.fullWidth} label="Morada de faturação" helperText="Opcional." disabled={pending}>{field => <Textarea {...field} name="billingAddress" maxLength={500} showCounter defaultValue={client?.billingAddress ?? ''} />}</FormField>
-    </FormGroup>
+      <FormField label="NIF" disabled={pending}>{field => <TextField {...field} name="taxNumber" maxLength={20} defaultValue={client?.taxNumber ?? ''} />}</FormField>
+      <FormField label="Email" disabled={pending}>{field => <TextField {...field} name="email" type="email" maxLength={255} defaultValue={client?.email ?? ''} />}</FormField>
+      <FormField label="Telefone" disabled={pending}>{field => <TextField {...field} name="phone" type="tel" maxLength={30} defaultValue={client?.phone ?? ''} />}</FormField>
+      <FormField className={styles.fullWidth} label="Morada de faturação" disabled={pending}>{field => <Textarea {...field} name="billingAddress" maxLength={500} showCounter defaultValue={client?.billingAddress ?? ''} />}</FormField>
+    </div>
   </Form>
 }
