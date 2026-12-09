@@ -24,6 +24,24 @@ describe('serviço de clientes da API', () => {
     expect(new Headers(fetcher.mock.calls[0][1]?.headers).get('Authorization')).toBe('Bearer token-teste')
   })
 
+  it('envia pesquisa e paginação à API e rejeita uma resposta inválida', async () => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(json({ items: [client], totalItems: 21 }))
+      .mockResolvedValueOnce(json({ items: [], totalItems: -1 }))
+    vi.stubGlobal('fetch', fetcher)
+    const service = new ApiClientService('token-teste', vi.fn())
+    const signal = new AbortController().signal
+
+    await expect(service.search('  A & B  ', 1, 20, signal)).resolves.toMatchObject({ items: [{ id: client.id }], totalItems: 21 })
+    const [url, options] = fetcher.mock.calls[0]
+    const parsed = new URL(String(url))
+    expect(parsed.pathname).toBe('/api/v1/clients/search')
+    expect(Object.fromEntries(parsed.searchParams)).toEqual({ page: '1', size: '20', search: 'A & B' })
+    expect(options?.signal).toBe(signal)
+    await expect(service.search('', 0, 20)).rejects.toThrow('Resposta de pesquisa de clientes inválida.')
+    expect(new URL(String(fetcher.mock.calls[1][0])).searchParams.has('search')).toBe(false)
+  })
+
   it('cria, atualiza e gere contactos com POST e PUT previstos no contrato', async () => {
     const contact = { id: 'contact-2', name: 'Bruno', kind: 'ADMINISTRATIVO' }
     const fetcher = vi.fn<typeof fetch>()

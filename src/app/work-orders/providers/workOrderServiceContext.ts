@@ -9,10 +9,13 @@ import type { WorkOrderActivityService } from '../../../features/work-orders/app
 import type { ApiWorkOrderService } from '../../../features/work-orders/infrastructure/api/ApiWorkOrderService'
 import type { ClientService } from '../../../features/clients/application/clientService'
 
+import type { ApiClientService } from '../../../features/clients/infrastructure/api/ApiClientService'
+
 export type WorkOrderServices = {
   service: WorkOrderService | null
   apiService: ApiWorkOrderService | null
   clientService: ClientService | null
+  apiClientService: Pick<ApiClientService, 'search'> | null
   login: (email: string, password: string) => Promise<void>
   loginWithPreviewAccount: (id: string) => Promise<void>
   logout: () => void
