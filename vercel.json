@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/ordens-servico", "destination": "/index.html" },
+    { "source": "/ordens-servico/:path*", "destination": "/index.html" },
+    { "source": "/clientes", "destination": "/index.html" }
+  ]
+}

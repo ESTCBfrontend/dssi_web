@@ -16,6 +16,10 @@ Este ficheiro resume alterações relevantes para utilizadores e colaboradores. 
 - A criação de ordens consulta o catálogo partilhado de clientes; os clientes Mock recém-criados surgem no seletor de cliente.
 - Os logs HTTP da preview deixam de incluir endereços, corpos e cabeçalhos de autorização.
 
+### Corrigido
+
+- Permite abrir diretamente e recarregar páginas de ordens de serviço e clientes na Vercel.
+
 ### Limitações conhecidas
 
 - A API permite desativar clientes, mas ainda não documenta reativação nem um código interno distinto do identificador. O Mock permite experimentar ambos.
