@@ -19,3 +19,5 @@
 .note { margin: 16px 0 0; }
 @media (max-width: 767px) { .page { --mds-page-padding: 12px; } .columns { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .fields { grid-template-columns: 1fr; } }
+
+.clientLookup { display: grid; gap: 8px; min-width: 0; }

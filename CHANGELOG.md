@@ -11,6 +11,8 @@ Este ficheiro resume alterações relevantes para utilizadores e colaboradores. 
 
 ### Alterado
 
+- A criação de ordens pesquisa clientes por nome ou NIF na API, com paginação e carregamento dos locais do cliente selecionado.
+
 - A criação de ordens consulta o catálogo partilhado de clientes; os clientes Mock recém-criados surgem no seletor de cliente.
 - Os logs HTTP da preview deixam de incluir endereços, corpos e cabeçalhos de autorização.
 

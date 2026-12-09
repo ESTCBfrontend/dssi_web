@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
 import { DataSourceSelection } from '../../../../../app/data-source/dataSource'
@@ -9,7 +9,7 @@ import { AppRoutes } from '../../../../../app/routing/AppRoutes'
 import { WorkOrderServiceProvider } from '../../../../../app/work-orders/providers/WorkOrderServiceProvider'
 import { useWorkOrderServices } from '../../../../../app/work-orders/providers/workOrderServiceContext'
 
-afterEach(cleanup)
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 function Controls() {
   const { mockControls, selectMockScenario } = useWorkOrderServices()
@@ -17,8 +17,8 @@ function Controls() {
   return <><button onClick={() => mockControls?.clear()}>Limpar mocks</button><button onClick={() => selectMockScenario('error')}>Simular erro</button><button onClick={() => select('api')}>Selecionar API</button></>
 }
 
-function showPage() {
-  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><DataSourceProvider selection={new DataSourceSelection({ configuredSource: 'mock', allowRuntimeSelection: true })}><WorkOrderServiceProvider><MemoryRouter initialEntries={['/ordens-servico/nova']}><Controls /><AppRoutes /></MemoryRouter></WorkOrderServiceProvider></DataSourceProvider></QueryClientProvider>)
+function showPage(configuredSource: 'mock' | 'api' = 'mock') {
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><DataSourceProvider selection={new DataSourceSelection({ configuredSource, allowRuntimeSelection: true })}><WorkOrderServiceProvider><MemoryRouter initialEntries={['/ordens-servico/nova']}><Controls /><AppRoutes /></MemoryRouter></WorkOrderServiceProvider></DataSourceProvider></QueryClientProvider>)
 }
 
 async function fillForm() {
@@ -89,5 +89,90 @@ describe('criação de ordem', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Selecionar API' }))
     expect(screen.getByRole('heading', { name: 'Iniciar sessão' })).toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Cliente' })).not.toBeInTheDocument()
+  })
+})
+
+describe('criação com API', () => {
+  it('pesquisa no servidor, pagina, limpa o local ao trocar de cliente e cria e atribui a ordem', async () => {
+    const first = { id: 'a', name: 'Cliente Alfa', taxNumber: '501000001' }
+    const second = { id: 'b', name: 'Cliente Beta', taxNumber: '502000002' }
+    const siteA = { id: 'site-a', name: 'Sede Alfa' }
+    const siteB = { id: 'site-b', name: 'Sede Beta' }
+    const technician = { id: 't', name: 'Técnico de teste' }
+    let order = { id: 'os-129', code: 'OS-TESTE-129', client: second, site: siteB, status: 'NOVA', priority: 'NORMAL', serviceType: 'INSTALACAO', description: 'Verificar equipamento.', scheduledDate: null, assignedTechnician: null as typeof technician | null }
+    let payload: unknown
+    let assignment: unknown
+    let recover = false
+    const requests: string[] = []
+    const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+    vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
+      const url = new URL(input)
+      const path = url.pathname.replace('/api/v1', '')
+      const method = init?.method ?? 'GET'
+      requests.push(`${method} ${path}${url.search}`)
+      if (path === '/auth/login') return json({ accessToken: 'token-teste' })
+      if (path === '/clients/search') {
+        const term = url.searchParams.get('search')
+        const page = Number(url.searchParams.get('page'))
+        if (term === 'Sem cliente') return json({ items: [], totalItems: 0 })
+        if (term === second.taxNumber && !recover) { recover = true; return json({ title: 'Indisponível' }, 503) }
+        return json({ items: [term === second.taxNumber || page === 1 ? second : first], totalItems: term ? 1 : 21 })
+      }
+      if (path === '/clients/a/sites') return json([siteA])
+      if (path === '/clients/b/sites') return json([siteB])
+      if (path === '/work-orders' && method === 'POST') { payload = JSON.parse(String(init?.body)); return json(order, 201) }
+      if (path === '/work-orders/os-129') return json(order)
+      if (path === '/technicians') return json([technician])
+      if (path === '/work-orders/os-129/assignments') {
+        assignment = JSON.parse(String(init?.body))
+        order = { ...order, status: 'ATRIBUIDA', assignedTechnician: technician }
+        return json(order, 201)
+      }
+      throw new Error(`Pedido inesperado: ${method} ${path}`)
+    }))
+
+    showPage('api')
+    fireEvent.change(screen.getByLabelText(/Email/), { target: { value: 'gestao@example.test' } })
+    fireEvent.change(screen.getByLabelText(/Palavra-passe/), { target: { value: 'teste' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    const client = await screen.findByRole('combobox', { name: 'Cliente' })
+    await within(client).findByRole('option', { name: /Cliente Alfa/ })
+    fireEvent.change(client, { target: { value: 'a' } })
+    const site = screen.getByRole('combobox', { name: 'Local de intervenção' })
+    await within(site).findByRole('option', { name: 'Sede Alfa' })
+    fireEvent.change(site, { target: { value: 'site-a' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Seguinte' }))
+    await within(client).findByRole('option', { name: /Cliente Beta/ })
+    expect(client).toHaveValue('a')
+    expect(site).toHaveValue('site-a')
+
+    const search = screen.getByRole('searchbox', { name: 'Pesquisar clientes' })
+    fireEvent.change(search, { target: { value: 'Sem cliente' } })
+    expect(await screen.findByText('Nenhum cliente encontrado')).toBeInTheDocument()
+    fireEvent.change(search, { target: { value: second.taxNumber } })
+    expect(await screen.findByText('Não foi possível pesquisar clientes.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    await within(client).findByRole('option', { name: /Cliente Beta/ })
+    fireEvent.change(client, { target: { value: 'b' } })
+    await within(site).findByRole('option', { name: 'Sede Beta' })
+    expect(site).toHaveValue('')
+    expect(within(site).queryByRole('option', { name: 'Sede Alfa' })).not.toBeInTheDocument()
+    fireEvent.change(site, { target: { value: 'site-b' } })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Tipo de serviço' }), { target: { value: 'INSTALACAO' } })
+    fireEvent.change(screen.getByRole('textbox', { name: 'Descrição do serviço' }), { target: { value: order.description } })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar ordem de serviço' }))
+    await screen.findByRole('heading', { name: order.code })
+    expect(payload).toMatchObject({ clientId: 'b', siteId: 'site-b', priority: 'NORMAL' })
+    expect(requests).toContain('GET /clients/search?page=0&size=20&search=502000002')
+    expect(requests).not.toContain('GET /clients')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Gerir atribuição' }))
+    const technicianSelect = await screen.findByRole('combobox', { name: 'Técnico' })
+    await within(technicianSelect).findByRole('option', { name: technician.name })
+    fireEvent.change(technicianSelect, { target: { value: 't' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar atribuição' }))
+    expect(await screen.findByText('Técnico atribuído com sucesso.')).toBeInTheDocument()
+    expect(assignment).toEqual({ technicianId: 't' })
+    expect(screen.getByRole('region', { name: 'Resumo da ordem' })).toHaveTextContent(technician.name)
   })
 })

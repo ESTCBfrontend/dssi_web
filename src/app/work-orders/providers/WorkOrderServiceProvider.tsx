@@ -84,8 +84,8 @@ export function WorkOrderServiceProvider({ children }: { children: ReactNode }) 
   }, [source, canSelect])
 
   const value = useMemo(
-    () => ({ service, apiService: source === 'api' ? apiService : null, clientService, login, loginWithPreviewAccount, logout, mockExamples, status, mockScenario: mock.scenario, mockVersion: mock.version, mockControls, interventionControls, interventionService, subscribeToInterventions, subscribeToWorkOrders, activityService, subscribeToActivity, selectMockScenario }),
-    [source, apiService, clientService, login, loginWithPreviewAccount, logout, service, mockExamples, status, mock.scenario, mock.version, mockControls, interventionControls, interventionService, subscribeToInterventions, subscribeToWorkOrders, activityService, subscribeToActivity, selectMockScenario],
+    () => ({ service, apiService: source === 'api' ? apiService : null, clientService, apiClientService: source === 'api' ? apiClientService : null, login, loginWithPreviewAccount, logout, mockExamples, status, mockScenario: mock.scenario, mockVersion: mock.version, mockControls, interventionControls, interventionService, subscribeToInterventions, subscribeToWorkOrders, activityService, subscribeToActivity, selectMockScenario }),
+    [source, apiService, clientService, apiClientService, login, loginWithPreviewAccount, logout, service, mockExamples, status, mock.scenario, mock.version, mockControls, interventionControls, interventionService, subscribeToInterventions, subscribeToWorkOrders, activityService, subscribeToActivity, selectMockScenario],
   )
 
   return <WorkOrderServiceContext.Provider value={value}>{children}</WorkOrderServiceContext.Provider>

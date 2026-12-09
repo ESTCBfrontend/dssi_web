@@ -90,6 +90,18 @@ export class ApiClientService implements ClientService {
     return result.map(toClient)
   }
 
+  async search(search: string, page: number, size: number, signal?: AbortSignal): Promise<{ items: Client[]; totalItems: number }> {
+    const params = new URLSearchParams({ page: String(page), size: String(size) })
+    if (search.trim()) params.set('search', search.trim())
+    const result = await this.client.request<{ items: ClientResponse[]; totalItems: number }>(
+      '/clients/search', `/clients/search?${params}`, { signal },
+    )
+    if (!Array.isArray(result?.items) || !Number.isSafeInteger(result.totalItems) || result.totalItems < 0) {
+      throw new Error('Resposta de pesquisa de clientes inválida.')
+    }
+    return { items: result.items.map(toClient), totalItems: result.totalItems }
+  }
+
   deactivate(id: string): Promise<void> {
     return this.client.request('/clients/{id}', `/clients/${encodeURIComponent(id)}`, { method: 'DELETE' })
   }
